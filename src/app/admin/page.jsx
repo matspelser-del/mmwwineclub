@@ -151,18 +151,54 @@ export default function AdminHome() {
   function copy(text, label) { navigator.clipboard?.writeText(text); setMsg(`✓ ${label} copied.`); }
 
   function exportDelivery() {
-    const cols = ['Name','Email','Phone','Address 1','Address 2','City','Province','Postal code','Tier','Seats','Discount code'];
-    const esc = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
-    const lines = [cols.join(',')];
-    for (const m of active) {
-      lines.push([m.name, m.email, m.phone, m.addr_line1, m.addr_line2, m.city, m.province, m.postal_code,
-        m.tier === 'lunch' ? 'Lunch' : 'Club', m.seats || '', m.discount_code].map(esc).join(','));
-    }
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `delivery-run-${new Date().toISOString().slice(0,10)}.csv`;
-    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    const esc = (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const addr = (m) => {
+      const l1 = [m.addr_line1, m.addr_line2].filter(Boolean).join(', ');
+      const l2 = [[m.city, m.province].filter(Boolean).join(', '), m.postal_code].filter(Boolean).join(' ');
+      const lines = [l1, l2].filter(Boolean).map(esc);
+      return lines.length ? lines.join('<br>') : '<span class="none">— no address on file —</span>';
+    };
+    const card = (m, showSeats) => {
+      const seats = showSeats && m.seats
+        ? `<span class="m-meta">· ${esc(m.seats)} lunch seat${String(m.seats) === '1' ? '' : 's'}</span>` : '';
+      return `<div class="m"><span class="tick"></span><div class="m-body">`
+        + `<div class="m-top"><span class="m-name">${esc(m.name || '—')}${seats}</span>`
+        + `<span class="m-phone">${esc(m.phone || '')}</span></div>`
+        + `<div class="m-addr">${addr(m)}</div></div></div>`;
+    };
+    const section = (title, list, showSeats) => `<section class="tier">`
+      + `<div class="t-head"><h1>${title}</h1>`
+      + `<span class="t-count">${list.length} member${list.length === 1 ? '' : 's'} to deliver</span></div>`
+      + (list.length ? list.map((m) => card(m, showSeats)).join('') : '<p class="none">None.</p>')
+      + `</section>`;
+    const lunch = active.filter((m) => m.tier === 'lunch');
+    const club = active.filter((m) => m.tier !== 'lunch');
+    const today = new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' });
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Delivery run — ${today}</title>`
+      + `<style>`
+      + `@page{size:A4;margin:18mm 16mm}`
+      + `*{box-sizing:border-box}`
+      + `body{font-family:-apple-system,Segoe UI,Arial,sans-serif;color:#1a1a1a;margin:0;font-size:12.5px}`
+      + `.tier{break-before:page} .tier:first-child{break-before:auto}`
+      + `.t-head{border-bottom:2px solid #952B2A;padding-bottom:8px;margin:0 0 14px;display:flex;align-items:baseline;justify-content:space-between}`
+      + `.t-head h1{font-family:Georgia,'Times New Roman',serif;font-size:34px;font-weight:600;letter-spacing:-.01em;margin:0;color:#141414}`
+      + `.t-count{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#952B2A;font-weight:700}`
+      + `.m{display:flex;gap:12px;align-items:flex-start;break-inside:avoid;padding:9px 0;border-bottom:1px solid #e6e6e6}`
+      + `.tick{flex:0 0 auto;width:15px;height:15px;border:1.5px solid #bbb;border-radius:3px;margin-top:2px}`
+      + `.m-body{flex:1 1 auto}`
+      + `.m-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}`
+      + `.m-name{font-size:14.5px;font-weight:700} .m-meta{color:#952B2A;font-size:11.5px;font-weight:600;margin-left:6px}`
+      + `.m-phone{color:#555;font-size:12.5px;white-space:nowrap}`
+      + `.m-addr{color:#333;line-height:1.45}`
+      + `.none{color:#999;font-style:italic}`
+      + `</style></head><body>`
+      + section('Lunch Members', lunch, true)
+      + section('Classic Members', club, false)
+      + `<script>window.onload=function(){window.print();}<\/script>`
+      + `</body></html>`;
+    const w = window.open('', '_blank');
+    if (!w) { alert('Allow pop-ups to print the delivery list.'); return; }
+    w.document.write(html); w.document.close();
   }
 
   async function syncDates() {
@@ -231,7 +267,7 @@ export default function AdminHome() {
         <div><h1>Subscriptions</h1><p>{members.length} members · {active.length} active</p></div>
         <div className="flex-row">
           <button className="btn ghost" onClick={syncDates} disabled={syncing}>{syncing?'Syncing…':'Sync next payment dates'}</button>
-          <button className="btn ghost" onClick={exportDelivery} disabled={active.length===0}>Export delivery CSV</button>
+          <button className="btn ghost" onClick={exportDelivery} disabled={active.length===0}>Print delivery list</button>
           <button className="btn" onClick={openNew}>+ Add member</button>
         </div>
       </div>

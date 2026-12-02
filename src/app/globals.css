@@ -387,3 +387,39 @@ body{line-height:1.6}
 /* refined entrance: a calmer rise */
 @keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .main{animation:fade-up .42s var(--ease-out) backwards}
+
+/* ===== PWR alignment pass — PWR structure + component language, kept in the Miles Mossop brand ===== */
+:root{ --soft:#f5f4f0; }
+
+/* PWR lightness: calm the ambient red wash so surfaces read cleaner */
+body::before{opacity:.45}
+
+/* PWR editorial serif: tighter heading tracking */
+h1,h2{letter-spacing:-.02em}
+.head h1{letter-spacing:-.02em}
+
+/* PWR eyebrow: uppercase, tracked, quiet */
+.site .eyebrow,.grp{letter-spacing:.16em}
+
+/* inputs: PWR rounded, 48px, hairline ink border */
+.input,.select{height:48px;border-radius:10px;border-color:rgb(19 19 19 / .16)}
+.input.sm{height:40px;border-radius:9px}
+textarea.input{border-radius:10px}
+
+/* primary buttons: PWR ink pill — taller, press-scale. Red kept as a brand accent variant (.btn.red) */
+.btn{background:var(--ink);color:#fff;min-height:50px;border-radius:12px;font-weight:600;box-shadow:none}
+.btn:hover{background:#000;transform:none;box-shadow:0 10px 24px -12px rgba(0,0,0,.4)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.red{background:var(--red)}
+.btn.red:hover{background:var(--red-bright);box-shadow:0 10px 24px -12px rgba(149,43,42,.5)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:rgb(0 0 0 / .12)}
+.btn.ghost:hover{background:#fff;border-color:rgb(0 0 0 / .3)}
+.btn.sm{min-height:42px}
+
+/* PWR soft info panel */
+.panel-soft{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:14px 16px;font-size:14px;color:#4a4842;line-height:1.5}
+.panel-soft svg{flex:none;margin-top:2px}
+
+/* surfaces a touch softer, PWR calm */
+.card,.ov-chart{border-radius:20px}
+.pf-modal.light{border-radius:22px}
