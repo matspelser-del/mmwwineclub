@@ -423,3 +423,15 @@ textarea.input{border-radius:10px}
 /* surfaces a touch softer, PWR calm */
 .card,.ov-chart{border-radius:20px}
 .pf-modal.light{border-radius:22px}
+
+
+/* ===== logo + mobile chrome fixes ===== */
+/* member/login pages: full lockup sized by width so the wordmark stays legible at any size */
+.site .logo{width:150px;height:auto;margin-bottom:40px}
+@media(max-width:480px){.site .logo{width:132px;margin-bottom:32px}}
+/* sidebar + mobile topbar use the MMW monogram mark, crisp and well-sized */
+.brand img{height:30px;width:auto}
+.mobile-topbar{padding:12px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(1.4)}
+.hamburger{width:42px;height:42px;gap:5px;align-items:center;border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.hamburger span{width:19px;height:2px}
+.hamburger:active{transform:scale(.94)}

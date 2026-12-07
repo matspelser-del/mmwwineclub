@@ -18,7 +18,7 @@ export default function Login() {
 
   return (
     <div className="site">
-      <img className="logo" src="/logo-red.png" alt="Miles Mossop Wines" />
+      <img className="logo" src="/logo-lockup-red.png" alt="Miles Mossop Wines" />
       <div className="panel" style={{ maxWidth: 420 }}>
         <div className="eyebrow">The Family Wine Club</div>
         <h1>Member login</h1>

@@ -13,7 +13,7 @@ export async function GET(request) {
   if (!(await gate(request))) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   const db = admin();
   const since = new Date(Date.now() - 14 * 864e5).toISOString();
-  const [m, p, e, itn, i] = await Promise.all([
+  const [m, p, e, itn, i, att] = await Promise.all([
     db.from('members').select('*').order('created_at', { ascending: false }),
     // Revenue (headline total + 6-month chart) is summed from this set on the client,
     // so it must hold every completed payment, not just the newest 100. 1000 is the
@@ -22,8 +22,10 @@ export async function GET(request) {
     db.from('member_events').select('*').order('created_at', { ascending: false }).limit(100),
     db.from('itn_log').select('created_at,email,amount,result').neq('result', 'accepted').gte('created_at', since).order('created_at', { ascending: false }).limit(20),
     db.from('interests').select('*').eq('status', 'interested').order('created_at', { ascending: false }),
+    // Event attendance history (null-safe: returns [] until the events tables exist)
+    db.from('event_attendees').select('member_id, seats, events(name, event_date, venue)'),
   ]);
-  return NextResponse.json({ members: m.data || [], payments: p.data || [], events: e.data || [], itnFailures: itn.data || [], interests: i.data || [] });
+  return NextResponse.json({ members: m.data || [], payments: p.data || [], events: e.data || [], itnFailures: itn.data || [], interests: i.data || [], attendance: att.data || [] });
 }
 
 const FIELDS = ['email','name','phone','tier','seats','status','payfast_token','start_date',

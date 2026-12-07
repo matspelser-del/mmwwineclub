@@ -37,7 +37,7 @@ const BLANK = { email:'', name:'', phone:'', tier:'club', seats:1, status:'activ
 
 export default function AdminHome() {
   const [token, setToken] = useState(null);
-  const [data, setData] = useState({ members: [], payments: [], events: [] });
+  const [data, setData] = useState({ members: [], payments: [], events: [], attendance: [] });
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(null); // member object, {} for new, or null
@@ -72,6 +72,12 @@ export default function AdminHome() {
 
   const members = data.members || [];
   const interests = data.interests || [];
+  // Event attendance per member (e.g. the launch lunch), kept after a tier change
+  const attendedByMember = useMemo(() => {
+    const map = {};
+    (data.attendance || []).forEach((a) => { (map[a.member_id] ||= []).push(a); });
+    return map;
+  }, [data.attendance]);
   const active = members.filter((m) => m.status === 'active');
   const paused = members.filter((m) => m.status === 'paused');
   const revenue = (data.payments || []).filter((p) => p.status === 'complete').reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -383,6 +389,20 @@ export default function AdminHome() {
                   return <button type="button" key={v} className={cur===v?'on':''} onClick={()=>{ if(v==='club'){set('tier','club');set('seats',1);} else if(v==='lunch1'){set('tier','lunch');set('seats',1);} else {set('tier','lunch');set('seats',2);} }}>{lab}</button>;
                 })}
               </div></L>
+
+            {editing.id && attendedByMember[editing.id]?.length > 0 && (
+              <>
+                <div className="grp">Events attended</div>
+                {attendedByMember[editing.id].map((a, idx) => (
+                  <p key={idx} className="hint" style={{ marginBottom: 6 }}>
+                    <b>{a.events?.name || 'Event'}</b>
+                    {a.events?.event_date ? ` · ${shortDate(a.events.event_date)}` : ''}
+                    {a.seats > 1 ? ` · ${a.seats} seats` : ''}
+                    {a.events?.venue ? ` · ${a.events.venue}` : ''}
+                  </p>
+                ))}
+              </>
+            )}
 
             <div className="grp">Delivery address</div>
             <L t="Address line 1"><input className="input" value={form.addr_line1} onChange={(e)=>set('addr_line1',e.target.value)} /></L>

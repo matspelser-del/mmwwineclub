@@ -99,7 +99,7 @@ function Form() {
 export default function Signup() {
   return (
     <div className="site">
-      <img className="logo" src="/logo-red.png" alt="Miles Mossop Wines" />
+      <img className="logo" src="/logo-lockup-red.png" alt="Miles Mossop Wines" />
       <div className="panel">
         <div className="eyebrow">The Family Wine Club</div>
         <h1>Join the club</h1>
