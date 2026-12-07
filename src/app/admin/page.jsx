@@ -382,14 +382,6 @@ export default function AdminHome() {
                 {['active','pending','paused','cancelled'].map(s=>(
                   <button type="button" key={s} className={form.status===s?'on':''} onClick={()=>set('status',s)} style={{textTransform:'capitalize'}}>{s}</button>
                 ))}</div></L></div>
-            <L t="Membership">
-              <div className="seg">
-                {[['club','The Club'],['lunch1','Club + Lunch ×1'],['lunch2','Club + Lunch ×2']].map(([v,lab])=>{
-                  const cur=form.tier==='club'?'club':(Number(form.seats)>=2?'lunch2':'lunch1');
-                  return <button type="button" key={v} className={cur===v?'on':''} onClick={()=>{ if(v==='club'){set('tier','club');set('seats',1);} else if(v==='lunch1'){set('tier','lunch');set('seats',1);} else {set('tier','lunch');set('seats',2);} }}>{lab}</button>;
-                })}
-              </div></L>
-
             {editing.id && attendedByMember[editing.id]?.length > 0 && (
               <>
                 <div className="grp">Events attended</div>
